@@ -1,4 +1,4 @@
-import{a as e,c as t,f as n}from"./engine-BNmvJ7Mt.js";var r=[],i=[],a={},o=t({}.DATA_DIR||`data`),s=e(o,`uploads`),c=new n(e(o,`shop.db`));c.exec(`
+import{m as e,s as t,u as n}from"./engine-Dh5O_ycu.js";var r=[],i=[],a={},o=n({}.DATA_DIR||`data`),s=t(o,`uploads`),c=new e(t(o,`shop.db`));c.exec(`
 PRAGMA journal_mode = WAL;
 PRAGMA foreign_keys = ON;
 PRAGMA busy_timeout = 5000;
@@ -18,6 +18,9 @@ CREATE TABLE IF NOT EXISTS variants (
 CREATE TABLE IF NOT EXISTS customers (
   id INTEGER PRIMARY KEY, name TEXT NOT NULL, phone TEXT UNIQUE NOT NULL, pass TEXT NOT NULL,
   district TEXT DEFAULT '', address TEXT DEFAULT '', created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS signups (
+  id TEXT PRIMARY KEY, name TEXT NOT NULL, phone TEXT NOT NULL, email TEXT NOT NULL, email_key TEXT NOT NULL, pass TEXT NOT NULL,
+  code TEXT NOT NULL, tries INTEGER DEFAULT 0, sends INTEGER DEFAULT 1, sent_at INTEGER NOT NULL, created_at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS wishlist (customer_id INTEGER REFERENCES customers(id) ON DELETE CASCADE, product_id INTEGER REFERENCES products(id) ON DELETE CASCADE, PRIMARY KEY (customer_id, product_id));
 CREATE TABLE IF NOT EXISTS orders (
   id INTEGER PRIMARY KEY, no TEXT UNIQUE NOT NULL, customer_id INTEGER REFERENCES customers(id) ON DELETE SET NULL,
@@ -40,7 +43,7 @@ CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY, type TEXT NOT NULL, p
 CREATE INDEX IF NOT EXISTS events_time ON events(at, type);
 CREATE TABLE IF NOT EXISTS admins (id INTEGER PRIMARY KEY, email TEXT UNIQUE NOT NULL, name TEXT NOT NULL, pass TEXT NOT NULL, created_at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, kind TEXT NOT NULL, user_id INTEGER NOT NULL, expires_at INTEGER NOT NULL);
-`);var l=new Map,u=e=>l.get(e)||(l.set(e,c.prepare(e)),l.get(e)),d=(e,...t)=>u(e).all(...t),f=(e,...t)=>u(e).get(...t),p=(e,...t)=>u(e).run(...t);function m(e){c.exec(`BEGIN IMMEDIATE`);try{let t=e();return c.exec(`COMMIT`),t}catch(e){throw c.exec(`ROLLBACK`),e}}function h(e,t){let n=Object.keys(t);return Number(p(`INSERT INTO ${e} (${n.join(`,`)}) VALUES (${n.map(()=>`?`).join(`,`)})`,...Object.values(t)).lastInsertRowid)}function g(e,t,n){let r=Object.keys(n);r.length&&p(`UPDATE ${e} SET ${r.map(e=>e+`=?`).join(`,`)} WHERE id=?`,...Object.values(n),t)}var _={store_bn:`কুঁড়ি`,store_en:`Kuri`,tagline_bn:`টিস্যু কালচার প্ল্যান্ট`,tagline_en:`Tissue culture plants`,phone:``,whatsapp:``,email:``,facebook:``,address_bn:``,address_en:``,notice_bn:``,notice_en:``,policy_en:`# If a plant arrives damaged
+`),c.prepare(`SELECT 1 AS n FROM pragma_table_info('customers') WHERE name = 'email'`).get()||(c.exec(`ALTER TABLE customers ADD COLUMN email TEXT`),c.exec(`ALTER TABLE customers ADD COLUMN email_key TEXT`)),c.exec(`CREATE UNIQUE INDEX IF NOT EXISTS customers_email ON customers(email_key)`);var l=new Map,u=e=>l.get(e)||(l.set(e,c.prepare(e)),l.get(e)),d=(e,...t)=>u(e).all(...t),f=(e,...t)=>u(e).get(...t),p=(e,...t)=>u(e).run(...t);function m(e){c.exec(`BEGIN IMMEDIATE`);try{let t=e();return c.exec(`COMMIT`),t}catch(e){throw c.exec(`ROLLBACK`),e}}function h(e,t){let n=Object.keys(t);return Number(p(`INSERT INTO ${e} (${n.join(`,`)}) VALUES (${n.map(()=>`?`).join(`,`)})`,...Object.values(t)).lastInsertRowid)}function g(e,t,n){let r=Object.keys(n);r.length&&p(`UPDATE ${e} SET ${r.map(e=>e+`=?`).join(`,`)} WHERE id=?`,...Object.values(n),t)}var _={store_bn:`কুঁড়ি`,store_en:`Kuri`,tagline_bn:`টিস্যু কালচার প্ল্যান্ট`,tagline_en:`Tissue culture plants`,phone:``,whatsapp:``,email:``,facebook:``,address_bn:``,address_en:``,notice_bn:``,notice_en:``,policy_en:`# If a plant arrives damaged
 Send us a photo within 24 hours of delivery with your order number. We will replace the plant or refund it.
 # Changing your mind
 Plants are living things, so we cannot take them back once they have been planted. You can cancel for free any time before the parcel leaves us.`,policy_bn:`# গাছ নষ্ট অবস্থায় পেলে
